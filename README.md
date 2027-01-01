@@ -28,13 +28,13 @@ Building real-time computer vision and ML inference systems where model performa
 
 > Re-engineered **SAM-Track**, adopted as core vision infrastructure in **Follow Anything** by **MIT CSAIL & Harvard SEAS** (IEEE RA-L), into a lightweight, deployment-grade streaming inference pipeline.
 
-- **~5× faster end-to-end inference** by eliminating redundant video decoding, periodic full-frame re-segmentation, per-frame allocator thrashing, and unnecessary disk I/O.
-- **Re-architected the pipeline around streaming execution**, with single-pass video processing, bounded memory lifecycles, explicit state management, cancellation, validation, and session-scoped outputs.
-- **Removed 19K+ lines of vendored/legacy code**, replacing in-repository SAM and Grounding-DINO implementations with lightweight Hugging Face backends and reducing DeAOT to its required inference path.
-- **Added mid-stream object insertion** with batched multi-object prompting and incremental reference updates, allowing new targets to be added without tracker restart or rollback.
-- **Modernized deployment** with CUDA/MPS-aware execution, lazy model loading, Docker/GHCR GPU deployment, centralized dependencies, and automatic Hugging Face checkpoint management.
+- **11.07× faster end-to-end inference (139.90s → 12.64s)** with **100.00% mask parity** (`~2.5e-5` max logit diff) against legacy DeAOT—by patching the `LocalGatedPropagation` attention bottleneck, eliminating redundant video decodes, and dropping per-frame `gc.collect()` / `empty_cache()` thrashing.
+- **Re-architected around single-pass SSE streaming**, replacing the blocking two-pass pipeline with a FastAPI + vanilla HTML/CSS/JS stack, bounded VRAM lifecycles, `threading.Event` cancellation, GPU-native rendering, and session-scoped temp outputs.
+- **Deleted 19K+ lines of vendored/legacy bloat**—replacing Gradio 3.39, in-repo SAM/Grounding-DINO clones, and 30+ `aot-benchmark` files with thin Hugging Face `transformers` wrappers, pure-PyTorch NMS, and a stateless `R50-DeAOT-L` inference path.
+- **Enabled mid-stream dynamic object insertion** with batched multi-object prompting, incremental memory updates, and live 1-indexed mask muting—zero tracker restarts, zero rollbacks.
+- **Cut the dependency & deployment footprint to 7 pinned packages** via `uv`, model-level FP16 autocast (CUDA/MPS/CPU), lazy DeAOT loading, automatic Hugging Face Hub checkpoints, and a slim GHCR runtime Docker image.
 
-`PyTorch` `Hugging Face` `SAM` `Grounding-DINO` `DeAOT` `CUDA` `MPS` `OpenCV` `Gradio` `Docker`
+`PyTorch` `FastAPI` `Hugging Face` `SAM` `Grounding-DINO` `DeAOT` `CUDA` `MPS` `OpenCV` `uv` `Docker`
 
 ## Open Source
 
